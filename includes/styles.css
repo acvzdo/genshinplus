@@ -922,3 +922,6 @@ a.tile:has(.quick-ico img) .quick-ico { width: 104px; height: 104px; flex: none;
 a.tile:has(.quick-ico img) .quick-ico img { width: 104px; height: 104px; border-radius: 0; }
 a.tile:has(.quick-ico img) .tile-title { font-size: 1.3rem; }
 @media (max-width: 576px) { a.tile:has(.quick-ico img) .quick-ico, a.tile:has(.quick-ico img) .quick-ico img { width: 88px; height: 88px; } }
+
+#asc-done-wrap[hidden] { display: none !important; }
+#asc-done-wrap { cursor: pointer; }
