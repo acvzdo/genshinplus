@@ -104,7 +104,7 @@
       const costs = data.char.costs, groups = classifyAscension(costs), sums = new Map();
       numKeys(costs, 'ascend').forEach((k, i) => {
         const cap = CAPS[i];
-        if (cap >= plan.cur && cap < plan.tgt) (costs[k] || []).forEach(it => addTo(sums, it));
+        if ((cap > plan.cur || (cap === plan.cur && !plan.ascDone)) && cap < plan.tgt) (costs[k] || []).forEach(it => addTo(sums, it));
       });
       sums.forEach(it => {
         if (Number(it.id) === 202) { br.mora.asc += it.count; return; }
@@ -195,7 +195,7 @@
 
   function blank(c) {
     return Object.assign(snapshot(c), {
-      cur: 1, tgt: 1,
+      cur: 1, tgt: 1, ascDone: false,
       talents: [0, 1, 2].map(() => ({ on: false, cur: 1, tgt: 10 })),
       wp: null, have: {}, done: {}, needs: [], tracked: false, added: 0, updated: 0
     });
