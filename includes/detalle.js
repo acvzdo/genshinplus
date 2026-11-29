@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#xp-box').innerHTML = `
       ${GC.img(API.iconSources('UI_ItemIcon_104003'), 'img-slot-icon m-0', 'Sabiduría del héroe', 48, 48)}
       <div><div class="xp-count">${fmt(x.books)}</div>
-      <div class="small">Sabiduría del héroe<br>${x.exp ? (x.exact ? '' : '≈ ') + fmt(x.exp) + ' EXP' : 'Nivel 1 → ' + (noLevel() ? '?' : S.plan.tgt)}</div></div>`;
+      <div class="small">Sabiduría del héroe<br>${x.exp ? (x.exact ? '' : '≈ ') + fmt(x.exp) + ' EXP' : 'Nivel ' + S.plan.cur + ' → ' + (noLevel() ? '?' : S.plan.tgt)}</div></div>`;
     $('#xp-toggle').hidden = x.books === 0;
     $('#xp-note').textContent = x.exact || !x.exp ? '' : 'EXP aproximada: entre fases de ascensión es una estimación.';
   }
@@ -254,6 +254,32 @@ document.addEventListener('DOMContentLoaded', () => {
     S.plan.tgt = clamp(n, 1, 90); S.touched = true; onChange();
   });
   $('#lvl-tgt').addEventListener('change', () => { if (S.plan) $('#lvl-tgt').value = S.plan.tgt > S.plan.cur ? S.plan.tgt : ''; });
+  const CAP_LEVELS = [20, 40, 50, 60, 70, 80];
+  function syncCur() {
+    $('#lvl-cur').value = S.plan.cur;
+    const atCap = CAP_LEVELS.includes(S.plan.cur);
+    $('#asc-done-wrap').hidden = !atCap;
+    $('#asc-done').checked = atCap && !!S.plan.ascDone;
+    $('#lvl-tgt').value = S.plan.tgt > S.plan.cur ? S.plan.tgt : '';
+  }
+  $('#lvl-cur').addEventListener('input', () => {
+    if (!S.plan) return;
+    const n = toInt($('#lvl-cur').value);
+    if (n === null) return;
+    S.plan.cur = clamp(n, 1, 90);
+    if (!CAP_LEVELS.includes(S.plan.cur)) S.plan.ascDone = false;
+    S.touched = true;
+    syncCur();
+    $('#lvl-cur').value = n;
+    onChange();
+  });
+  $('#lvl-cur').addEventListener('change', () => { if (S.plan) $('#lvl-cur').value = S.plan.cur; });
+  $('#asc-done').addEventListener('change', () => {
+    if (!S.plan) return;
+    S.plan.ascDone = $('#asc-done').checked;
+    S.touched = true;
+    onChange();
+  });
   $$('[data-tgt]').forEach(b => b.addEventListener('click', () => {
     if (!S.plan) return;
     const n = Number(b.dataset.tgt);
@@ -330,11 +356,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('#btn-reset').addEventListener('click', async () => {
     if (!S.plan) return;
-    if (!await UI.confirm({ title: '¿Reiniciar selecciones?', text: 'Se borran el nivel objetivo, los talentos, el arma y los materiales marcados.', ok: 'Sí, reiniciar', icon: 'warning', image: 'includes/images/rei.png', danger: true })) return;
-    Object.assign(S.plan, { tgt: 1, wp: null, have: {}, done: {}, order: [1, 2, 0] });
+    if (!await UI.confirm({ title: '¿Reiniciar selecciones?', text: 'Se borran el nivel actual y objetivo, los talentos, el arma y los materiales marcados.', ok: 'Sí, reiniciar', icon: 'warning', image: 'includes/images/rei.png', danger: true })) return;
+    Object.assign(S.plan, { cur: 1, ascDone: false, tgt: 1, wp: null, have: {}, done: {}, order: [1, 2, 0] });
     S.plan.talents = [0, 1, 2].map(() => ({ on: false, cur: 1, tgt: 10 }));
     S.touched = true;
-    $('#lvl-tgt').value = '';
+    syncCur();
     $('#talent-rows').innerHTML = talentRowsHtml();
     recompute();
     renderAll();
@@ -389,7 +415,8 @@ document.addEventListener('DOMContentLoaded', () => {
     S.char = c;
     S.plan = Object.assign(Plan.blank(c), Plan.get(c.id) || {}, Plan.snapshot(c));
     if (!Array.isArray(S.plan.order) || S.plan.order.length !== 3 || [0, 1, 2].some(k => !S.plan.order.includes(k))) S.plan.order = [1, 2, 0];
-    S.plan.cur = 1; S.plan.talents.forEach(t => { t.cur = 1; if (t.tgt < 2) t.tgt = 10; });
+    S.plan.cur = clamp(toInt(S.plan.cur) || 1, 1, 90); S.plan.ascDone = !!S.plan.ascDone;
+    S.plan.talents.forEach(t => { t.cur = 1; if (t.tgt < 2) t.tgt = 10; });
     S.plan.wp = null; S.ready.wp = true;
     document.title = `${c.name} - Genshin Companion`;
     $('#char-title').textContent = c.name;
@@ -403,6 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
     st.setAttribute('aria-label', c.stars ? `${c.stars} estrellas` : '');
     $('#load-note').textContent = '';
     $('#lvl-tgt').value = S.plan.tgt > S.plan.cur ? S.plan.tgt : '';
+    syncCur();
     $('#mora-icon').innerHTML = GC.img(API.iconSources('UI_ItemIcon_202'), 'img-slot-icon m-0', 'Mora', 44, 44);
     $('#talent-rows').innerHTML = talentRowsHtml();
     renderHero(c);
