@@ -59,7 +59,13 @@
       <section class="tile tile--dark hud-xp" id="xp-tile" aria-labelledby="xp-title">
         <h2 class="tile-title" id="xp-title">Libros de EXP</h2>
         <div class="level-box">
-          <div class="tile-eyebrow mb-2">Nivel objetivo (desde el 1)</div>
+          <div class="tile-eyebrow mb-2">Nivel actual</div>
+          <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+            <label class="field d-flex align-items-center gap-2 mb-0"><span class="field-label">Mi nivel</span>
+              <input id="lvl-cur" type="number" min="1" max="90" class="form-control" inputmode="numeric" value="1"></label>
+            <label class="field d-flex align-items-center gap-2 mb-0" id="asc-done-wrap" hidden><input id="asc-done" type="checkbox"><span class="field-label">Ascendido</span></label>
+          </div>
+          <div class="tile-eyebrow mb-2">Nivel objetivo</div>
           <div class="d-flex align-items-center flex-wrap gap-2">
             <div class="chip-group" role="group" aria-label="Objetivos rápidos">
               <button type="button" class="chip" data-tgt="70" aria-pressed="false">70</button>
